@@ -160,7 +160,7 @@ public final class HarvestCanvas extends GameCanvas implements Runnable {
         flushGraphics();
     }
 
-    protected void paint(Graphics g) {
+    public void paint(Graphics g) {
         drawScene(g);
     }
 
