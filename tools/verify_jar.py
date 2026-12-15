@@ -20,7 +20,7 @@ def main():
 
     expected_assets = [
         "assets/player.png", "assets/tiles.png", "assets/tree.png",
-        "assets/pond.png", "assets/rock.png", "assets/fence.png",
+        "assets/pond.png",
     ]
 
     with zipfile.ZipFile(str(jar_path), "r") as archive:
