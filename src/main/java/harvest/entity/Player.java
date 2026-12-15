@@ -1,105 +1,102 @@
 package harvest.entity;
 
 import javax.microedition.lcdui.Graphics;
+import javax.microedition.lcdui.Image;
+import javax.microedition.lcdui.game.Sprite;
 import harvest.world.VillageMap;
 
-/**
- * Player world position is stored in pixels; collision uses a compact body box.
- */
+/** Four-direction player with a four-frame walk cycle. */
 public final class Player {
+    private static final int FRAME_WIDTH = 28;
+    private static final int FRAME_HEIGHT = 44;
     private int x;
     private int y;
     private int facing;
     private int animationClock;
     private int animationFrame;
+    private Image spriteSheet;
 
     public Player(int startX, int startY) {
         x = startX;
         y = startY;
-        facing = 0;
+        try {
+            spriteSheet = Image.createImage("/assets/player.png");
+        } catch (Exception e) {
+            spriteSheet = null;
+        }
     }
 
-    public int getX() {
-        return x;
-    }
-
-    public int getY() {
-        return y;
-    }
+    public int getX() { return x; }
+    public int getY() { return y; }
 
     public void move(int dx, int dy, VillageMap map) {
-        if (dx < 0) {
-            facing = 1;
-        } else if (dx > 0) {
-            facing = 2;
-        } else if (dy < 0) {
-            facing = 3;
-        } else if (dy > 0) {
-            facing = 0;
-        }
+        if (dx < 0) facing = 1;
+        else if (dx > 0) facing = 2;
 
-        if (dx != 0 && !blockedAt(x + dx, y, map)) {
-            x += dx;
+        if (dy < 0 && (dx == 0 || Math.abs(dy) >= Math.abs(dx))) facing = 3;
+        else if (dy > 0 && (dx == 0 || Math.abs(dy) >= Math.abs(dx))) facing = 0;
+
+        if (dx != 0 && dy != 0) {
+            dx = dx < 0 ? -1 : 1;
+            dy = dy < 0 ? -1 : 1;
         }
-        if (dy != 0 && !blockedAt(x, y + dy, map)) {
-            y += dy;
+        moveAxis(dx, true, map);
+        moveAxis(dy, false, map);
+    }
+
+    private void moveAxis(int amount, boolean horizontal, VillageMap map) {
+        int direction = amount < 0 ? -1 : 1;
+        int remaining = Math.abs(amount);
+        while (remaining > 0) {
+            int nextX = x + (horizontal ? direction : 0);
+            int nextY = y + (horizontal ? 0 : direction);
+            if (blockedAt(nextX, nextY, map)) break;
+            x = nextX;
+            y = nextY;
+            remaining--;
         }
     }
 
-    private boolean blockedAt(int centerX, int centerY, VillageMap map) {
-        return map.isSolidWorld(centerX - 4, centerY - 3)
-                || map.isSolidWorld(centerX + 4, centerY - 3)
-                || map.isSolidWorld(centerX - 4, centerY + 5)
-                || map.isSolidWorld(centerX + 4, centerY + 5);
+    private boolean blockedAt(int centerX, int footY, VillageMap map) {
+        return map.isSolidWorld(centerX - 5, footY - 3)
+                || map.isSolidWorld(centerX + 5, footY - 3)
+                || map.isSolidWorld(centerX - 5, footY - 1)
+                || map.isSolidWorld(centerX + 5, footY - 1);
     }
 
     public void updateAnimation(boolean moving) {
         if (!moving) {
             animationClock = 0;
-            animationFrame = 0;
+            animationFrame = 1;
             return;
         }
         animationClock++;
-        if (animationClock >= 7) {
+        if (animationClock >= 3) {
             animationClock = 0;
-            animationFrame = 1 - animationFrame;
+            animationFrame = (animationFrame + 1) & 3;
         }
     }
 
-    public void draw(Graphics g, int centerX, int centerY) {
-        int left = centerX - 7;
-        int top = centerY - 10;
-
-        g.setColor(0x29432F);
-        g.fillArc(left + 2, top + 15, 12, 5, 0, 360);
-
-        // Hair and face.
-        g.setColor(0x563B2D);
-        g.fillRect(left + 4, top + 1, 8, 7);
-        g.setColor(0xE8B889);
-        g.fillRect(left + 4, top + 4, 8, 6);
-
-        // Tunic.
-        g.setColor(0x3E6E9C);
-        g.fillRect(left + 3, top + 9, 10, 7);
-        g.setColor(0xD7C58A);
-        g.fillRect(left + 2, top + 10, 2, 5);
-        g.fillRect(left + 12, top + 10, 2, 5);
-
-        // Boots move by one pixel on alternate walk frames.
-        int step = animationFrame == 0 ? 0 : 1;
-        if (facing == 1 || facing == 2) {
-            g.setColor(0x49372B);
-            g.fillRect(left + 3 + step, top + 16, 4, 3);
-            g.fillRect(left + 9 - step, top + 16, 4, 3);
-        } else {
-            g.setColor(0x49372B);
-            g.fillRect(left + 3 + step, top + 16, 4, 3);
-            g.fillRect(left + 9 - step, top + 16, 4, 3);
+    public void draw(Graphics g, int screenX, int screenFootY) {
+        if (spriteSheet != null) {
+            g.drawRegion(spriteSheet, animationFrame * FRAME_WIDTH,
+                    facing * FRAME_HEIGHT, FRAME_WIDTH, FRAME_HEIGHT,
+                    Sprite.TRANS_NONE, screenX - FRAME_WIDTH / 2,
+                    screenFootY - FRAME_HEIGHT, Graphics.TOP | Graphics.LEFT);
+            return;
         }
 
-        // Small highlight keeps the sprite readable on grass and paths.
-        g.setColor(0xF4D7A2);
-        g.fillRect(left + 6, top + 5, 1, 1);
+        int left = screenX - 8;
+        int top = screenFootY - 24;
+        g.setColor(0x49372B);
+        g.fillArc(left + 2, top + 1, 12, 10, 0, 360);
+        g.setColor(0xE8B889);
+        g.fillRect(left + 4, top + 6, 8, 7);
+        g.setColor(0x3E6E9C);
+        g.fillRect(left + 3, top + 13, 10, 7);
+        g.setColor(0x49372B);
+        int step = animationFrame == 1 || animationFrame == 3 ? 2 : 0;
+        g.fillRect(left + 3 + step, top + 20, 4, 4);
+        g.fillRect(left + 9 - step, top + 20, 4, 4);
     }
 }

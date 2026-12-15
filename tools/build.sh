@@ -9,7 +9,7 @@ API_VERSION="2.0.4"
 PROGUARD_VERSION="7.4.2"
 MAVEN="https://repo.maven.apache.org/maven2/org/microemu"
 
-if [ -z "$JAVA_HOME" ]; then
+if [ -z "${JAVA_HOME:-}" ]; then
     echo "JAVA_HOME must point to JDK 8." >&2
     exit 1
 fi
@@ -68,7 +68,7 @@ echo "Compiling for CLDC 1.1 / MIDP 2.0..."
 RAW_JAR="$BUILD/HarvestChronicles-raw.jar"
 PREVERIFIED_JAR="$BUILD/HarvestChronicles-preverified.jar"
 MANIFEST="$ROOT/src/main/resources/META-INF/MANIFEST.MF"
-"$JAR" cfm "$RAW_JAR" "$MANIFEST" -C "$CLASSES" .
+"$JAR" cfm "$RAW_JAR" "$MANIFEST" -C "$CLASSES" . -C "$ROOT/assets" .
 
 cat > "$BUILD/proguard.pro" <<EOF
 -injars $RAW_JAR
@@ -99,7 +99,7 @@ JAR_SIZE="$(wc -c < "$ROOT/dist/HarvestChronicles.jar" | tr -d ' ')"
 cat > "$ROOT/dist/HarvestChronicles.jad" <<EOF
 MIDlet-Name: Harvest Chronicles
 MIDlet-Vendor: Jul
-MIDlet-Version: 0.1.0
+MIDlet-Version: 0.2.0
 MIDlet-1: Harvest Chronicles,,harvest.HarvestMIDlet
 MicroEdition-Profile: MIDP-2.0
 MicroEdition-Configuration: CLDC-1.1

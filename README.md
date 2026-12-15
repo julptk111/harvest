@@ -1,47 +1,46 @@
 # Harvest Chronicles
 
-Harvest Chronicles is an original top-down farming and action RPG for Java ME. Its visual direction takes inspiration from the colorful 2D farming-RPG era, including Rune Factory 3, while using original characters, locations, world design, and artwork.
+**Harvest Chronicles** is an original top-down farming and action RPG for Java ME. Its colorful pixel-art direction takes inspiration from the classic handheld farming-RPG genre, including Rune Factory 3, while using original characters, locations, world design, and project artwork.
 
-## Project target
+## Platform
 
 - Java ME MIDP 2.0 / CLDC 1.1
-- Portrait layout, designed around 240 x 320 pixels
-- 16 x 16 world tiles and a lightweight pixel-art renderer
-- Keypad controls suitable for classic J2ME phones and modern J2ME emulators
-- RMS save data (planned; the first prototype does not save yet)
+- Portrait screen, designed around 240 × 320 pixels
+- 16 × 16 world tiles with larger scenery sprites
+- Four-direction movement and a four-frame walking animation
+- Numeric keypad, directional pad, and fire key
+- RMS save data is planned; the current exploration build does not save yet
 
-## Current build
+## Current build — 0.2.0
 
-The first playable foundation is the village exploration prototype: movement, tile collision, camera tracking, a small village map, and a simple HUD.
+The village exploration prototype now uses original PNG tile and character assets instead of drawing the world and player from colored rectangles. It includes textured grass, flower patches, dirt lanes, a pond, crop soil, trees, rocks, house tiles, fences, and an animated farmer sprite.
 
-The GitHub Actions workflow builds a preverified MIDlet JAR and matching JAD descriptor. Download them from the workflow's Artifacts section.
-
-## Controls
-
+Controls:
 - 2 / 4 / 6 / 8 or directional pad: move
-- 5 or the fire key: interact (the first prototype displays a short welcome message)
+- 5 or fire: interact
 
-## Build locally
+There is intentionally no footer HUD: some Android J2ME runtimes place a virtual keypad over the bottom of the game screen.
 
-Use JDK 8 for the CLDC-compatible bytecode target. Run:
+## Build
+
+Use JDK 8 and run:
 
     ./tools/build.sh
 
-Build output is written to the dist directory. The script downloads pinned MIDP/CLDC API stubs and ProGuard, compiles the sources, performs CLDC preverification, and packages the JAR/JAD pair.
+The script downloads pinned MIDP/CLDC API stubs and ProGuard, compiles the game, pre-verifies the MIDlet classes, packages PNG resources, and creates both files in `dist/`.
+
+GitHub Actions builds the JAR and JAD on every push to `main`. Download the `Harvest-Chronicles-J2ME` artifact from the workflow run.
 
 ## Project layout
 
-- src/main/java: MIDlet, game loop, player, and world code
-- src/main/resources: MIDlet manifest
-- docs/GAME_DESIGN.md: full-game design
-- docs/ROADMAP.md: staged implementation plan
-- tools: reproducible build and archive checks
-- .github/workflows: automated JAR build
+- `src/main/java/harvest`: MIDlet, game loop, player, and village map
+- `assets`: original PNG tile, scenery, and character sprites
+- `docs/GAME_DESIGN.md`: full game design
+- `docs/ROADMAP.md`: staged implementation plan
+- `docs/ART_DIRECTION.md`: visual direction and art notes
+- `tools`: reproducible build and archive checks
+- `.github/workflows`: automated JAR build
 
-## Scope
+## Art and licensing
 
-The project is designed as a complete farming action RPG. The prototype deliberately starts with a compact exploration loop so that input, rendering, collision, and device compatibility can be tested before adding farming, combat, NPC schedules, and persistent progression.
-
-## License
-
-MIT. See LICENSE.
+The PNG game assets in `assets/` are original project artwork prepared for Harvest Chronicles. They do not reuse Rune Factory or other commercial game sprites. The code is MIT licensed; artwork is original project artwork and is not licensed as third-party game assets.
