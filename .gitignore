@@ -1,0 +1,8 @@
+build/
+dist/
+*.class
+*.jar
+*.jad
+.DS_Store
+.idea/
+.vscode/

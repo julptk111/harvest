@@ -1,0 +1,36 @@
+name: Build Harvest Chronicles
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-j2me:
+    name: Compile and preverify MIDlet
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Build JAR and JAD
+        run: |
+          chmod +x tools/build.sh
+          ./tools/build.sh
+
+      - name: Upload MIDlet artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Harvest-Chronicles-J2ME
+          path: |
+            dist/HarvestChronicles.jar
+            dist/HarvestChronicles.jad
+          if-no-files-found: error

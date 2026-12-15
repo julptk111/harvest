@@ -1,0 +1,7 @@
+Manifest-Version: 1.0
+MIDlet-Name: Harvest Chronicles
+MIDlet-Version: 0.1.0
+MIDlet-Vendor: Jul
+MIDlet-1: Harvest Chronicles,,harvest.HarvestMIDlet
+MicroEdition-Profile: MIDP-2.0
+MicroEdition-Configuration: CLDC-1.1
