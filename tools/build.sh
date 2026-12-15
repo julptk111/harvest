@@ -68,7 +68,7 @@ echo "Compiling for CLDC 1.1 / MIDP 2.0..."
 RAW_JAR="$BUILD/HarvestChronicles-raw.jar"
 PREVERIFIED_JAR="$BUILD/HarvestChronicles-preverified.jar"
 MANIFEST="$ROOT/src/main/resources/META-INF/MANIFEST.MF"
-"$JAR" cfm "$RAW_JAR" "$MANIFEST" -C "$CLASSES" . -C "$ROOT/assets" .
+"$JAR" cfm "$RAW_JAR" "$MANIFEST" -C "$CLASSES" . -C "$ROOT" assets
 
 cat > "$BUILD/proguard.pro" <<EOF
 -injars $RAW_JAR
