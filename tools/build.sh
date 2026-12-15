@@ -95,8 +95,6 @@ echo "Preverifying MIDlet classes..."
 "$JAVA" -jar "$PROGUARD_JAR" @"$BUILD/proguard.pro"
 
 cp "$PREVERIFIED_JAR" "$ROOT/dist/HarvestChronicles.jar"
-"$JAR" ufm "$ROOT/dist/HarvestChronicles.jar" "$MANIFEST"
-
 JAR_SIZE="$(wc -c < "$ROOT/dist/HarvestChronicles.jar" | tr -d ' ')"
 cat > "$ROOT/dist/HarvestChronicles.jad" <<EOF
 MIDlet-Name: Harvest Chronicles

@@ -39,6 +39,20 @@ def main():
                 fail("class file is newer than the CLDC-era class format: " + name)
 
         manifest = archive.read("META-INF/MANIFEST.MF").decode("utf-8", "replace")
+        required = [
+            "Manifest-Version:",
+            "MIDlet-Name:",
+            "MIDlet-Version:",
+            "MIDlet-Vendor:",
+            "MIDlet-1:",
+            "MicroEdition-Profile:",
+            "MicroEdition-Configuration:",
+        ]
+        manifest_lines = manifest.splitlines()
+        for attribute in required:
+            matches = [line for line in manifest_lines if line.startswith(attribute)]
+            if len(matches) != 1:
+                fail("manifest must contain exactly one " + attribute)
         if "MIDlet-1: Harvest Chronicles,,harvest.HarvestMIDlet" not in manifest:
             fail("MIDlet-1 manifest entry is incorrect")
 
